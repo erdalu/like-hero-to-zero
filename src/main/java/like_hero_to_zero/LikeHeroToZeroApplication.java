@@ -9,5 +9,4 @@ public class LikeHeroToZeroApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(LikeHeroToZeroApplication.class, args);
 	}
-
 }

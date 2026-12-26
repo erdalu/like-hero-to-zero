@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Wissenschaftler-Backend – Like Hero To Zero</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; background: #f5f7fa; color: #222; }
+        .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        h1, h2 { margin-top: 0; color: #1b4332; }
+        .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .nav a { color: #2d6a4f; text-decoration: none; font-weight: bold; }
+        label { display: block; margin-top: 12px; font-weight: bold; }
+        select, input { padding: 8px 12px; font-size: 15px; border-radius: 5px; border: 1px solid #ccc; margin-top: 4px; width: 100%; max-width: 340px; box-sizing: border-box; }
+        button { padding: 10px 16px; font-size: 15px; background: #2d6a4f; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 14px; }
+        button:hover { background: #1b4332; }
+        .logout-btn { background: #b02a37; margin-top: 0; }
+        .logout-btn:hover { background: #842029; }
+        .success { background: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 5px; margin-bottom: 16px; }
+        .error { background: #f8d7da; color: #842029; padding: 12px; border-radius: 5px; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #ddd; }
+        th { background: #e9f5ee; }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <a th:href="@{/}">← Zur öffentlichen Startseite</a>
+    <form th:action="@{/logout}" method="post" style="margin: 0;">
+        <button type="submit" class="logout-btn">Abmelden</button>
+    </form>
+</div>
+
+<div class="card">
+    <h1>Wissenschaftler-Backend 🔬</h1>
+    <p>Erfassen Sie hier neue CO₂-Emissionsdaten oder korrigieren Sie bestehende Werte eines Jahres.</p>
+
+    <div class="success" th:if="${meldung}" th:text="${meldung}"></div>
+    <div class="error" th:if="${fehler}" th:text="${fehler}"></div>
+
+    <form method="post" th:action="@{/admin/speichern}">
+        <label for="landCode">Land</label>
+        <select id="landCode" name="landCode" required>
+            <option value="">-- Bitte wählen --</option>
+            <option th:each="land : ${laender}"
+                    th:value="${land.code}"
+                    th:text="${land.name + ' (' + land.code + ')'}"
+                    th:selected="${ausgewaehltesLand != null and ausgewaehltesLand.code == land.code}">
+            </option>
+        </select>
+
+        <label for="jahr">Jahr</label>
+        <input id="jahr" name="jahr" type="number" min="1900" max="2100" value="2021" required>
+
+        <label for="co2InKt">CO₂-Ausstoß (in kt)</label>
+        <input id="co2InKt" name="co2InKt" type="number" step="0.01" min="0" placeholder="z. B. 612500.00" required>
+
+        <br>
+        <button type="submit">Speichern / Korrigieren</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Gespeicherte Werte prüfen</h2>
+    <form method="get" th:action="@{/admin}">
+        <label for="filterCode">Land anzeigen</label>
+        <select id="filterCode" name="code" onchange="this.form.submit()">
+            <option value="">-- Bitte wählen --</option>
+            <option th:each="land : ${laender}"
+                    th:value="${land.code}"
+                    th:text="${land.name + ' (' + land.code + ')'}"
+                    th:selected="${ausgewaehltesLand != null and ausgewaehltesLand.code == land.code}">
+            </option>
+        </select>
+    </form>
+
+    <table th:if="${emissionen != null}">
+        <thead>
+        <tr>
+            <th>Jahr</th>
+            <th>CO₂-Ausstoß (kt)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${emissionen}">
+            <td th:text="${e.jahr}">2020</td>
+            <td th:text="${#numbers.formatDecimal(e.co2InKt, 1, 'POINT', 2, 'COMMA')} + ' kt'">0 kt</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(emissionen)}">
+            <td colspan="2">Noch keine Daten für dieses Land vorhanden.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
